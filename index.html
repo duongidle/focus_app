@@ -59,10 +59,10 @@ body.idle #dock{transform:translate(-50%,12px)}
 .phead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
 .phead span{font-size:12px;color:rgba(255,255,255,.5)}
 .sec{margin-top:20px}
-.sec>label,.lbl{display:block;font-size:12px;font-weight:400;color:rgba(255,255,255,.55);margin-bottom:8px;letter-spacing:.02em}
+.sec>label:not(.switch),.lbl{display:block;font-size:12px;font-weight:400;color:rgba(255,255,255,.55);margin-bottom:8px;letter-spacing:.02em}
 .row{display:flex;gap:8px;align-items:center}
 .row+.row{margin-top:8px}
-textarea{width:100%;height:38px;min-height:38px;max-height:120px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);font-family:inherit;font-size:13.5px;line-height:1.45;letter-spacing:.01em;color:inherit;resize:none;overflow:hidden}
+textarea{flex:1;width:100%;height:38px;white-space:pre;min-height:38px;max-height:120px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);font-family:inherit;font-size:13.5px;line-height:1.45;letter-spacing:.01em;color:inherit;resize:none;overflow:hidden}
 textarea::placeholder,input::placeholder{color:rgba(255,255,255,.38)}
 details{margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
 summary{cursor:pointer;font-size:12.5px;color:rgba(255,255,255,.55);list-style:none;display:flex;align-items:center;gap:6px}
@@ -179,7 +179,7 @@ body.idle #pomo.running #pomoPill{pointer-events:none;background:transparent;bac
   <div class="sec">
     <label for="bgUrl">Thêm ảnh hoặc video</label>
     <div class="row">
-      <textarea id="bgUrl" rows="1" placeholder="Dán link ảnh, MP4 hoặc Google Drive" autocomplete="off" spellcheck="false"></textarea>
+      <textarea id="bgUrl" rows="1" placeholder="Dán link ảnh, MP4 hoặc Drive" autocomplete="off" spellcheck="false"></textarea>
       <button class="btn pri" id="bgAdd">Thêm</button>
     </div>
     <div class="hint">Nhiều link thì mỗi dòng một link, mỗi link thành một ảnh.</div>
