@@ -53,50 +53,67 @@ body.idle #dock{transform:translate(-50%,12px)}
 .dbtn svg{width:18px;height:18px;flex:none;stroke-width:1.5}
 .dbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.panel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:21;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:18px;border-radius:20px;background:rgba(12,19,21,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.panel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:21;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;padding:20px 22px;border-radius:18px;background:rgba(16,22,24,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);box-shadow:0 16px 48px rgba(0,0,0,.35);font-size:13.5px;line-height:1.55;letter-spacing:.01em}
 .panel[hidden]{display:none}
-.panel h2{margin:0 0 12px;font-size:16px;font-weight:600}
-.panel h3{margin:16px 0 8px;font-size:13px;font-weight:500;color:var(--soft)}
+.panel h2{margin:0;font-size:15px;font-weight:500;letter-spacing:.01em}
+.phead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.phead span{font-size:12px;color:rgba(255,255,255,.5)}
+.sec{margin-top:20px}
+.sec>label,.lbl{display:block;font-size:12px;font-weight:400;color:rgba(255,255,255,.55);margin-bottom:8px;letter-spacing:.02em}
 .row{display:flex;gap:8px;align-items:center}
 .row+.row{margin-top:8px}
-textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-family:inherit;font-size:16px;line-height:1.4;color:inherit;resize:vertical}
-details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
-summary{cursor:pointer;font-size:13.5px;color:var(--soft);min-height:32px;display:flex;align-items:center}
-input[type=text],input[type=url],input[type=password],select{width:100%;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:16px}
-select{width:auto;flex:none}
-.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:hover{background:rgba(255,255,255,.18)}
-.btn.pri{background:var(--accent);color:#0b1f1a;border-color:transparent;font-weight:600}
-.btn.pri:hover{filter:brightness(1.08)}
-.btn.icon{width:44px;padding:0}
-.btn svg{width:20px;height:20px}
-.msg{margin-top:10px;font-size:13px;color:var(--soft);min-height:1em}
-.msg.err{color:var(--warn)}
+textarea{width:100%;height:38px;min-height:38px;max-height:120px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);font-family:inherit;font-size:13.5px;line-height:1.45;letter-spacing:.01em;color:inherit;resize:none;overflow:hidden}
+textarea::placeholder,input::placeholder{color:rgba(255,255,255,.38)}
+details{margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+summary{cursor:pointer;font-size:12.5px;color:rgba(255,255,255,.55);list-style:none;display:flex;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details[open] summary::before{transform:rotate(45deg)}
+details .hint{margin-top:10px}
+input[type=text],input[type=url],input[type=password],select{width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);font-size:13.5px;letter-spacing:.01em}
+select{width:auto;flex:none;padding:0 8px;height:32px;font-size:13px}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.08);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px}
+.btn:hover{background:rgba(255,255,255,.15)}
+.btn.pri{background:var(--accent);color:#0b1f1a;border-color:transparent;font-weight:500}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.icon{width:38px;padding:0}
+.btn svg{width:18px;height:18px}
+.msg{margin-top:8px;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.6)}
+.msg:empty{display:none}
+.msg.err{color:#f2b8a8}
 .msg.ok{color:var(--accent)}
-.hint{font-size:12.5px;color:var(--soft);margin-top:8px}
+.hint{font-size:12px;line-height:1.55;color:rgba(255,255,255,.45);margin-top:6px}
 
-#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tile{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:2px solid transparent;background:#1c2729;cursor:pointer;padding:0}
-.tile.sel{border-color:var(--accent)}
+#gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:132px;overflow-y:auto;padding:3px;margin:-3px}
+.tile{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:0;background:#1c2729;cursor:pointer;padding:0;outline:0;transition:transform .15s}
+.tile:hover{transform:scale(1.03)}
+.tile.sel{box-shadow:0 0 0 2px var(--accent)}
+.tile:focus-visible{box-shadow:0 0 0 2px #fff}
 .tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block}
-.tile.bad{outline:1px dashed var(--warn)}
-.tile .tag{position:absolute;left:6px;bottom:5px;font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.55)}
-.tile .del{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:8px;border:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;cursor:pointer}
+.tile.bad{box-shadow:inset 0 0 0 1px #f2b8a8}
+.tile .tag{position:absolute;left:4px;bottom:4px;font-size:10px;line-height:1.3;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.6)}
+.tile .tag:empty{display:none}
+.tile .del{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:6px;border:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .tile:hover .del,.tile:focus-within .del{display:flex}
-.tile .del svg{width:16px;height:16px}
+.tile .del svg{width:12px;height:12px}
 
-.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.switch:last-child{border-bottom:0}
-.switch small{display:block;color:var(--soft);font-size:12.5px}
-.tg{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;transition:background .2s;margin:0}
-.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
+.switch:last-of-type{border-bottom:0}
+.switch>span{font-size:13.5px}
+.switch small{display:block;margin-top:2px;color:rgba(255,255,255,.45);font-size:12px;line-height:1.45}
+.tg{appearance:none;-webkit-appearance:none;flex:none;width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
 .tg:checked{background:var(--accent)}
-.tg:checked::after{transform:translateX(20px)}
+.tg:checked::after{transform:translateX(16px)}
+.subrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 2px;color:rgba(255,255,255,.7)}
+.subrow[hidden]{display:none}
+.subrow label{display:flex;align-items:center;gap:8px;cursor:pointer}
 
-#np{display:flex;gap:12px;align-items:center;margin-top:12px}
-#np .ttl{flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
-input[type=range]{width:100%;accent-color:var(--accent);height:28px}
-#ytwrap{margin-top:12px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000;display:none}
+#np{display:flex;gap:8px;align-items:center;margin-top:12px}
+#np .ttl{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.65);margin-left:4px}
+input[type=range]{width:100%;accent-color:var(--accent);height:24px}
+#ytwrap{margin-top:14px;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#000;display:none}
 #ytwrap.show{display:block}
 #ytwrap iframe,#ytwrap>div{width:100%;height:100%;display:block}
 
@@ -156,36 +173,41 @@ body.idle #pomo.running #pomoPill{pointer-events:none;background:transparent;bac
 </nav>
 
 <section class="panel ui" id="pBg" hidden aria-label="Hình nền">
-  <h2>Hình nền</h2>
+  <div class="phead"><h2>Hình nền</h2><span id="bgCount"></span></div>
   <div id="gallery"></div>
-  <h3>Thêm bằng link</h3>
-  <textarea id="bgUrl" placeholder="Dán link ảnh, video MP4, hoặc link Google Drive (một file hay cả thư mục). Nhiều link thì cách nhau bằng xuống dòng, dấu cách hoặc dấu phẩy, mỗi link thành một ảnh riêng." autocomplete="off" spellcheck="false"></textarea>
-  <div class="row">
-    <select id="bgType" aria-label="Loại"><option value="auto">Tự nhận</option><option value="image">Ảnh</option><option value="video">Video MP4</option></select>
-    <button class="btn pri" id="bgAdd" style="flex:1">Thêm</button>
+
+  <div class="sec">
+    <label for="bgUrl">Thêm ảnh hoặc video</label>
+    <div class="row">
+      <textarea id="bgUrl" rows="1" placeholder="Dán link ảnh, MP4 hoặc Google Drive" autocomplete="off" spellcheck="false"></textarea>
+      <button class="btn pri" id="bgAdd">Thêm</button>
+    </div>
+    <div class="hint">Nhiều link thì mỗi dòng một link, mỗi link thành một ảnh.</div>
+    <div class="msg" id="bgMsg"></div>
   </div>
-  <div class="msg" id="bgMsg"></div>
-  <h3>Tự đổi ảnh</h3>
-  <label class="switch"><span>Tự đổi qua các ảnh trong danh sách<small>Thư mục Drive thì luôn tự đổi qua các ảnh trong thư mục</small></span><input class="tg" type="checkbox" id="slideAuto"></label>
-  <div class="row">
-    <span style="flex:1">Đổi ảnh sau</span>
-    <select id="slideEvery" aria-label="Thời gian đổi ảnh"><option value="1">1 phút</option><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="30">30 phút</option></select>
+
+  <div class="sec">
+    <label class="switch" style="padding-top:0"><span>Tự đổi ảnh</span><input class="tg" type="checkbox" id="slideAuto"></label>
+    <div class="subrow" id="slideOpts">
+      <span>Mỗi <select id="slideEvery" aria-label="Thời gian đổi ảnh"><option value="1">1 phút</option><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="30">30 phút</option></select></span>
+      <label>Ngẫu nhiên <input class="tg" type="checkbox" id="slideShuffle"></label>
+    </div>
   </div>
-  <label class="switch"><span>Trộn ngẫu nhiên</span><input class="tg" type="checkbox" id="slideShuffle"></label>
+
   <details id="driveBox">
-    <summary>Thư mục Google Drive cần một khoá API</summary>
-    <div class="hint">Link một file Drive thì dùng được ngay. Riêng thư mục, trang cần đọc danh sách ảnh qua Google Drive API, việc này bắt buộc có khoá API của cậu. Khoá chỉ lưu trong trình duyệt này, không nằm trong code của trang. Thư mục và ảnh phải để chế độ "Bất kỳ ai có đường liên kết".</div>
-    <div class="row" style="margin-top:8px">
-      <input id="gKey" type="password" placeholder="Dán Google API key" autocomplete="off" spellcheck="false">
+    <summary>Thư mục Google Drive</summary>
+    <div class="hint">Link một file Drive dùng được ngay. Riêng thư mục cần khoá Google API của cậu để đọc danh sách ảnh. Khoá chỉ lưu trong trình duyệt này. File và thư mục để "Bất kỳ ai có đường liên kết".</div>
+    <div class="row" style="margin-top:10px">
+      <input id="gKey" type="password" placeholder="Google API key" autocomplete="off" spellcheck="false">
       <button class="btn" id="gKeySave">Lưu</button>
     </div>
     <div class="msg" id="gKeyMsg"></div>
-    <div class="hint">Cách tạo: vào Google Cloud Console, bật "Google Drive API", tạo API key, rồi giới hạn khoá chỉ cho Drive API và chỉ cho địa chỉ trang này. Không có khoá thì cậu vẫn dán được nhiều link file Drive, mỗi dòng một link.</div>
+    <div class="hint">Tạo trong Google Cloud Console: bật Drive API, tạo API key, giới hạn khoá chỉ cho Drive API và địa chỉ trang này.</div>
   </details>
 </section>
 
 <section class="panel ui" id="pMusic" hidden aria-label="Nhạc">
-  <h2>Nhạc YouTube</h2>
+  <div class="phead"><h2>Nhạc YouTube</h2></div>
   <div class="row">
     <input id="ytUrl" type="url" placeholder="Dán link video hoặc playlist YouTube" autocomplete="off">
     <button class="btn pri" id="ytLoad">Mở</button>
@@ -203,12 +225,12 @@ body.idle #pomo.running #pomoPill{pointer-events:none;background:transparent;bac
   </div>
   <div class="msg" id="ytMsg"></div>
   <div id="ytwrap"><div id="ytPlayer"></div></div>
-  <div class="hint">Trình duyệt chỉ cho phát tiếng sau khi cậu bấm. Nên khi mở lại trang, bấm nút ▶ một lần là nhạc chạy tiếp.</div>
+  <div class="hint" style="margin-top:12px">Khi mở lại trang, bấm ▶ một lần là nhạc chạy tiếp, vì trình duyệt chỉ cho phát tiếng sau khi cậu bấm.</div>
 </section>
 
 <section class="panel ui" id="pFx" hidden aria-label="Hiệu ứng">
-  <h2>Hiệu ứng</h2>
-  <label class="switch"><span>Zoom chậm<small>Ảnh tĩnh phóng to rất chậm</small></span><input class="tg" type="checkbox" id="fxZoom"></label>
+  <div class="phead"><h2>Hiệu ứng</h2></div>
+  <label class="switch" style="padding-top:0"><span>Zoom chậm<small>Ảnh tĩnh phóng to rất chậm</small></span><input class="tg" type="checkbox" id="fxZoom"></label>
   <label class="switch"><span>Sương<small>Lớp sương trôi ngang</small></span><input class="tg" type="checkbox" id="fxFog"></label>
   <label class="switch"><span>Mưa<small>Mưa rơi nhẹ</small></span><input class="tg" type="checkbox" id="fxRain"></label>
   <label class="switch"><span>Hiện giây<small>Thêm số giây nhỏ cạnh giờ</small></span><input class="tg" type="checkbox" id="fxSec"></label>
@@ -364,10 +386,11 @@ function renderGallery(){
   $('gallery').innerHTML = items.map(it=>{
     const th=it.builtin?it.src:thumbOf(it);
     const media = it.type==='video' ? `<video src="${esc(it.ref)}" muted preload="metadata"></video>` : (th?`<img src="${esc(th)}" alt="" loading="lazy" onerror="this.closest('.tile').classList.add('bad');this.nextElementSibling.textContent='Link lỗi'">`:'');
-    const tag = it.builtin?'Mặc định': it.type==='video'?'Video': it.type==='album'?`${(it.list||[]).length} ảnh${it.folder?' · Drive':''}`:'Ảnh';
-    return `<div class="tile${it.id===S.bg?' sel':''}" role="button" tabindex="0" data-id="${esc(it.id)}" title="${esc(it.name)}">${media}<span class="tag">${esc(tag)}</span>
+    const tag = it.type==='video'?'Video': it.type==='album'?`${(it.list||[]).length} ảnh`:'';
+    return `<div class="tile${it.id===S.bg?' sel':''}" role="button" tabindex="0" data-id="${esc(it.id)}" title="${esc(it.builtin?'Ảnh mặc định: sông Đà':it.name)}" aria-label="${esc(it.builtin?'Ảnh mặc định':it.name)}">${media}<span class="tag">${esc(tag)}</span>
     ${it.builtin?'':`<button class="del" data-del="${esc(it.id)}" aria-label="Xoá"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}</div>`;
   }).join('');
+  const n=items.length; $('bgCount').textContent = n>1 ? n+' ảnh' : '';
 }
 $('gallery').addEventListener('click', e=>{
   const d=e.target.closest('[data-del]');
@@ -381,13 +404,13 @@ $('bgAdd').addEventListener('click', async ()=>{
   const lines=$('bgUrl').value.split(/\s+|,(?=\s*https?:\/\/)/).map(x=>x.trim().replace(/,$/,'')).filter(Boolean);
   if (!lines.length){ setMsg('bgMsg','Dán ít nhất một link nhé.','err'); return; }
   const bad=lines.find(l=>!/^https?:\/\//i.test(l)); if (bad){ setMsg('bgMsg','Link cần bắt đầu bằng https:// ('+bad.slice(0,40)+')','err'); return; }
-  const sel=$('bgType').value; const btn=$('bgAdd'); btn.disabled=true;
+  const sel='auto'; const btn=$('bgAdd'); btn.disabled=true;
   try {
     const id='l'+Date.now().toString(36);
     // one Drive folder
     if (lines.length===1){ const dv=parseDrive(lines[0]);
       if (dv && dv.folder){
-        if (!S.gkey){ $('driveBox').open=true; setMsg('bgMsg','Đây là thư mục Drive. Cần khoá API (mục bên dưới) để trang đọc được danh sách ảnh.','err'); return; }
+        if (!S.gkey){ $('driveBox').open=true; setMsg('bgMsg','Đây là thư mục Drive, cần khoá API ở mục bên dưới.','err'); return; }
         setMsg('bgMsg','Đang đọc thư mục Drive...');
         let files; try{ files=await listFolder(dv.folder, S.gkey); }catch(e){ setMsg('bgMsg', folderErr(e), 'err'); return; }
         if (!files.length){ setMsg('bgMsg','Thư mục không có ảnh nào (hoặc ảnh chưa được chia sẻ công khai).','err'); return; }
@@ -406,25 +429,30 @@ $('bgAdd').addEventListener('click', async ()=>{
     }
     // images (one or many)
     const refs=[]; for (const l of lines){ const dv=parseDrive(l);
-      if (dv && dv.folder){ setMsg('bgMsg','Thư mục Drive cần dán riêng một mình một dòng.','err'); return; }
+      if (dv && dv.folder){ setMsg('bgMsg','Thư mục Drive cần dán riêng, một link một lần.','err'); return; }
       refs.push(dv&&dv.file ? 'drive:'+dv.file : l); }
     setMsg('bgMsg', refs.length>1?`Đang kiểm tra ${refs.length} ảnh...`:'Đang thử tải ảnh...');
     const ok=new Array(refs.length).fill(false); let next=0;
     const worker=async()=>{ while(next<refs.length){ const i=next++; ok[i] = !!(await loadImg(refs[i], 320)); } };
     await Promise.all([worker(),worker(),worker(),worker()]);
     const good=refs.filter((r,i)=>ok[i]); const failed=refs.length-good.length;
+    if (!good.length && refs.length===1 && !parseDrive(lines[0]) && await probeVideo(lines[0])){
+      S.links.push({id,type:'video',name:'Video',ref:lines[0]}); S.bg=id; save(); loadItems(); applyBg(); $('bgUrl').value=''; grow(); setMsg('bgMsg','Đã thêm video.','ok'); return; }
     if (!good.length){ setMsg('bgMsg','Không mở được link nào. Link cần trỏ thẳng tới file ảnh, còn file Drive phải để "Bất kỳ ai có đường liên kết".','err'); return; }
     good.forEach((r,i)=>S.links.push({id:id+'_'+i, type:'image', name:'Ảnh', ref:r}));
     S.bg=id+'_0'; S.slide={idx:0,at:Date.now()}; save(); loadItems(); applyBg(); $('bgUrl').value='';
-    setMsg('bgMsg', (good.length>1?`Đã thêm ${good.length} ảnh riêng, đang hiện ảnh đầu.`+(S.autoSlide?'':' Bật "Tự đổi ảnh" bên dưới nếu muốn trang tự chuyển qua từng ảnh.'):'Đã thêm ảnh.')+(failed?` ${failed} link không mở được nên tớ bỏ qua.`:''), failed?'err':'ok');
+    grow(); setMsg('bgMsg', (good.length>1?`Đã thêm ${good.length} ảnh.`:'Đã thêm ảnh.')+(failed?` Bỏ qua ${failed} link không mở được.`:''), failed?'err':'ok');
   } finally { btn.disabled=false; }
 });
+function grow(){ const t=$('bgUrl'); t.style.height='38px'; t.style.height=Math.min(120,t.scrollHeight+2)+'px'; t.style.overflowY=t.scrollHeight>118?'auto':'hidden'; }
+$('bgUrl').addEventListener('input', grow);
+$('bgUrl').addEventListener('keydown', e=>{ if (e.key==='Enter' && !e.shiftKey){ e.preventDefault(); $('bgAdd').click(); } });
 $('gKey').value=S.gkey||'';
 $('gKeySave').addEventListener('click', ()=>{ S.gkey=$('gKey').value.trim(); save(); setMsg('gKeyMsg', S.gkey?'Đã lưu khoá trong trình duyệt này.':'Đã xoá khoá.','ok'); });
 $('slideEvery').value=String(S.slideMin);
 $('slideEvery').addEventListener('change', e=>{ S.slideMin=+e.target.value; S.slide.at=Date.now(); save(); });
-$('slideAuto').checked=!!S.autoSlide;
-$('slideAuto').addEventListener('change', e=>{ S.autoSlide=e.target.checked; S.slide.at=Date.now(); save(); });
+$('slideAuto').checked=!!S.autoSlide; $('slideOpts').hidden=!S.autoSlide;
+$('slideAuto').addEventListener('change', e=>{ S.autoSlide=e.target.checked; $('slideOpts').hidden=!S.autoSlide; S.slide.at=Date.now(); save(); });
 $('slideShuffle').checked=!!S.shuffle;
 $('slideShuffle').addEventListener('change', e=>{ S.shuffle=e.target.checked; save(); });
 // refresh Drive folders on open so new photos show up
