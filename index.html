@@ -59,7 +59,7 @@ body.idle #dock{transform:translate(-50%,12px)}
 .panel h3{margin:16px 0 8px;font-size:13px;font-weight:500;color:var(--soft)}
 .row{display:flex;gap:8px;align-items:center}
 .row+.row{margin-top:8px}
-textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font:16px/1.4 inherit;color:inherit;resize:vertical}
+textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-family:inherit;font-size:16px;line-height:1.4;color:inherit;resize:vertical}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;font-size:13.5px;color:var(--soft);min-height:32px;display:flex;align-items:center}
 input[type=text],input[type=url],input[type=password],select{width:100%;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:16px}
@@ -79,6 +79,7 @@ select{width:auto;flex:none}
 .tile{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:2px solid transparent;background:#1c2729;cursor:pointer;padding:0}
 .tile.sel{border-color:var(--accent)}
 .tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block}
+.tile.bad{outline:1px dashed var(--warn)}
 .tile .tag{position:absolute;left:6px;bottom:5px;font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.55)}
 .tile .del{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:8px;border:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;cursor:pointer}
 .tile:hover .del,.tile:focus-within .del{display:flex}
@@ -339,9 +340,9 @@ function folderErr(e){
   if (e.status===403) return 'Google từ chối: '+e.message+' (thường do chưa bật Drive API hoặc khoá bị giới hạn sai địa chỉ trang).';
   return 'Không đọc được thư mục: '+e.message;
 }
-function loadImg(ref){
+function loadImg(ref, w){
   return new Promise(res=>{
-    const list=candidates(ref); let i=0;
+    const list=candidates(ref, w); let i=0;
     const next=()=>{ if (i>=list.length) return res(null); const u=list[i++]; const im=new Image();
       const t=setTimeout(()=>{ im.src=''; next(); }, 20000);
       im.onload=()=>{ clearTimeout(t); res(u); }; im.onerror=()=>{ clearTimeout(t); next(); }; im.src=u; };
@@ -360,7 +361,7 @@ function thumbOf(it){ const r = it.type==='album' ? (it.list||[])[0] : it.ref; i
 function renderGallery(){
   $('gallery').innerHTML = items.map(it=>{
     const th=it.builtin?it.src:thumbOf(it);
-    const media = it.type==='video' ? `<video src="${esc(it.ref)}" muted preload="metadata"></video>` : (th?`<img src="${esc(th)}" alt="" loading="lazy">`:'');
+    const media = it.type==='video' ? `<video src="${esc(it.ref)}" muted preload="metadata"></video>` : (th?`<img src="${esc(th)}" alt="" loading="lazy" onerror="this.closest('.tile').classList.add('bad');this.nextElementSibling.textContent='Link lỗi'">`:'');
     const tag = it.builtin?'Mặc định': it.type==='video'?'Video': it.type==='album'?`${(it.list||[]).length} ảnh${it.folder?' · Drive':''}`:'Ảnh';
     return `<div class="tile${it.id===S.bg?' sel':''}" role="button" tabindex="0" data-id="${esc(it.id)}" title="${esc(it.name)}">${media}<span class="tag">${esc(tag)}</span>
     ${it.builtin?'':`<button class="del" data-del="${esc(it.id)}" aria-label="Xoá"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}</div>`;
@@ -406,9 +407,10 @@ $('bgAdd').addEventListener('click', async ()=>{
       if (dv && dv.folder){ setMsg('bgMsg','Thư mục Drive cần dán riêng một mình một dòng.','err'); return; }
       refs.push(dv&&dv.file ? 'drive:'+dv.file : l); }
     setMsg('bgMsg', refs.length>1?`Đang kiểm tra ${refs.length} ảnh...`:'Đang thử tải ảnh...');
-    // check only the first few, so a long list doesn't hit Drive's rate limit; the slideshow skips broken ones later
-    const good=[]; let failed=0;
-    for (const [i,r] of refs.entries()){ if (i>=3){ good.push(r); continue; } if (await loadImg(r)) good.push(r); else failed++; }
+    const ok=new Array(refs.length).fill(false); let next=0;
+    const worker=async()=>{ while(next<refs.length){ const i=next++; ok[i] = !!(await loadImg(refs[i], 320)); } };
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    const good=refs.filter((r,i)=>ok[i]); const failed=refs.length-good.length;
     if (!good.length){ setMsg('bgMsg','Không mở được link nào. Link cần trỏ thẳng tới file ảnh, còn file Drive phải để "Bất kỳ ai có đường liên kết".','err'); return; }
     good.forEach((r,i)=>S.links.push({id:id+'_'+i, type:'image', name:'Ảnh', ref:r}));
     S.bg=id+'_0'; S.slide={idx:0,at:Date.now()}; save(); loadItems(); applyBg(); $('bgUrl').value='';
@@ -619,7 +621,7 @@ function loadApi(){
   setTimeout(()=>{ if (ytApiState==='loading'){ ytApiState='failed'; setMsg('ytMsg','Trình phát YouTube không phản hồi. Nếu cậu đang mở bản xem trước trong Claude thì YouTube bị chặn ở đó, hãy dùng link chính.','err'); } }, 12000);
 }
 function setPlayIcon(playing){ $('icPlay').style.display=playing?'none':''; $('icPause').style.display=playing?'':'none'; $('ytPlay').setAttribute('aria-label', playing?'Dừng':'Phát'); }
-const ERR={2:'Link YouTube không hợp lệ.',5:'Video này không phát được trong trình duyệt.',100:'Video không tồn tại hoặc đã bị ẩn/riêng tư.',101:'Chủ video không cho phát ngoài YouTube. Cậu thử bài hoặc playlist khác nhé.',150:'Chủ video không cho phát ngoài YouTube. Cậu thử bài hoặc playlist khác nhé.',153:'YouTube từ chối vì trang không gửi thông tin nguồn (referrer).'};
+const ERR={2:'Link YouTube không hợp lệ.',5:'Video này không phát được trong trình duyệt.',100:'Video không tồn tại hoặc đã bị ẩn/riêng tư.',101:'Video này không phát được ngoài YouTube (chủ video chặn nhúng, video bị giới hạn, hoặc buổi live đã kết thúc). Cậu thử bài khác nhé.',150:'Video này không phát được ngoài YouTube (chủ video chặn nhúng, video bị giới hạn, hoặc buổi live đã kết thúc). Cậu thử bài khác nhé.',153:'YouTube từ chối vì trang không gửi thông tin nguồn (referrer).'};
 function makePlayer(info, auto){
   if (ytApiState!=='ready'){ pending={info,auto}; loadApi(); return; }
   if (yt){ try{ yt.destroy(); }catch(e){} yt=null; ytReady=false; $('ytwrap').innerHTML='<div id="ytPlayer"></div>'; }
