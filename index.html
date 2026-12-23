@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Hình nền tập trung</title>
+<meta name="claude:search" content="A full-screen focus wallpaper page with a large clock over a misty river photo, slow zoom, fog and rain effects. Plays YouTube music from a pasted link, keeps a 25/5 Pomodoro timer in the corner, and lets you add your own photos, Google Drive albums as a slideshow, or short MP4 loops by link. Like a lofi ambient screen or a desk clock display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Outfit:wght@200;300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f7f6;--soft:rgba(244,247,246,.72);--glass:rgba(14,22,24,.58);--line:rgba(255,255,255,.14);--accent:#7fd1b9;--warn:#ffb4a2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1416;color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+body.idle,body.idle *{cursor:none!important}
+
+#stage{position:fixed;inset:0;overflow:hidden;background:#0d1416}
+.bgimg,.bgvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+.bgimg.on,.bgvid.on{opacity:1}
+.bgimg.front{z-index:1}
+.bgvid{transition:opacity .8s linear}
+.bgvid.front{z-index:2}
+.bgimg.zoom{animation:kb 50s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+#shade{position:absolute;inset:0;z-index:3;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 30%,rgba(0,0,0,.38) 100%),linear-gradient(to top,rgba(0,0,0,.35),rgba(0,0,0,0) 40%)}
+.fog{position:absolute;inset:-10% -50%;z-index:4;background-repeat:repeat-x;background-size:50% 100%;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.fog.on{opacity:.55}
+#fog1{animation:drift 140s linear infinite}
+#fog2{animation:drift 95s linear infinite reverse;top:15%}
+#fog2.on{opacity:.35}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(50%)}}
+#rain{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s}
+#rain.on{opacity:1}
+
+#clock{position:fixed;left:0;right:0;top:50%;transform:translateY(-58%);z-index:10;text-align:center;pointer-events:none;text-shadow:0 2px 30px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.35)}
+#time{font:200 clamp(88px,17vw,260px)/1 "Outfit",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#time .sec{font-size:.3em;font-weight:300;opacity:.7;margin-left:.15em;vertical-align:.95em}
+#date{margin-top:.6em;font-size:clamp(16px,1.8vw,26px);font-weight:300;color:var(--soft);letter-spacing:.01em}
+
+.ui{transition:opacity .5s ease,transform .5s ease}
+body.idle .ui{opacity:0;pointer-events:none}
+body.idle #dock{transform:translate(-50%,12px)}
+
+#dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line)}
+.dbtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;white-space:nowrap}
+.dbtn:hover,.dbtn[aria-expanded=true]{background:rgba(255,255,255,.12)}
+.dbtn svg{width:20px;height:20px;flex:none}
+.dbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:640px){.dbtn span{display:none}.dbtn{padding:0 13px}}
+
+.panel{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:21;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:18px;border-radius:20px;background:rgba(12,19,21,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.panel[hidden]{display:none}
+.panel h2{margin:0 0 12px;font-size:16px;font-weight:600}
+.panel h3{margin:16px 0 8px;font-size:13px;font-weight:500;color:var(--soft)}
+.row{display:flex;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font:16px/1.4 inherit;color:inherit;resize:vertical}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-size:13.5px;color:var(--soft);min-height:32px;display:flex;align-items:center}
+input[type=text],input[type=url],input[type=password],select{width:100%;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:16px}
+select{width:auto;flex:none}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:rgba(255,255,255,.18)}
+.btn.pri{background:var(--accent);color:#0b1f1a;border-color:transparent;font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.icon{width:44px;padding:0}
+.btn svg{width:20px;height:20px}
+.msg{margin-top:10px;font-size:13px;color:var(--soft);min-height:1em}
+.msg.err{color:var(--warn)}
+.msg.ok{color:var(--accent)}
+.hint{font-size:12.5px;color:var(--soft);margin-top:8px}
+
+#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:2px solid transparent;background:#1c2729;cursor:pointer;padding:0}
+.tile.sel{border-color:var(--accent)}
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block}
+.tile .tag{position:absolute;left:6px;bottom:5px;font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.55)}
+.tile .del{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:8px;border:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;cursor:pointer}
+.tile:hover .del,.tile:focus-within .del{display:flex}
+.tile .del svg{width:16px;height:16px}
+
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switch:last-child{border-bottom:0}
+.switch small{display:block;color:var(--soft);font-size:12.5px}
+.tg{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg:checked{background:var(--accent)}
+.tg:checked::after{transform:translateX(20px)}
+
+#np{display:flex;gap:12px;align-items:center;margin-top:12px}
+#np .ttl{flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+#ytwrap{margin-top:12px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000;display:none}
+#ytwrap.show{display:block}
+#ytwrap iframe,#ytwrap>div{width:100%;height:100%;display:block}
+
+#pomo{position:fixed;right:20px;bottom:22px;z-index:20}
+#pomoPill{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;font-variant-numeric:tabular-nums}
+#pomoPill svg{width:18px;height:18px}
+#pomoPill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+#pomoPill.brk .dot{background:#9ecbff}
+#pomoPill.paused .dot{background:rgba(255,255,255,.4)}
+body.idle #pomo.running{opacity:.55}
+body.idle #pomo.running #pomoPill{pointer-events:none;background:rgba(0,0,0,.25);border-color:transparent}
+#pomoBox{position:absolute;right:0;bottom:56px;width:260px;padding:18px;border-radius:20px;background:rgba(12,19,21,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);text-align:center}
+#pomoBox[hidden]{display:none}
+#pomoMode{font-size:13px;color:var(--soft)}
+#pomoBig{font:200 64px/1.1 "Outfit",sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 10px}
+#pomoBar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:14px}
+#pomoBar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s linear}
+#pomoBox .row{justify-content:center}
+#pomoCount{margin-top:10px;font-size:12.5px;color:var(--soft)}
+
+#credit{position:fixed;left:16px;bottom:10px;z-index:19;font-size:11.5px;color:rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:40vw}
+#credit a{color:inherit}
+@media(max-width:900px){#credit{display:none}}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:rgba(12,19,21,.88);border:1px solid var(--line);font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img class="bgimg" id="imA" alt="">
+  <img class="bgimg" id="imB" alt="">
+  <video class="bgvid" id="vA" muted playsinline preload="auto"></video>
+  <video class="bgvid" id="vB" muted playsinline preload="auto"></video>
+  <div id="shade"></div>
+  <div class="fog" id="fog1"></div>
+  <div class="fog" id="fog2"></div>
+  <canvas id="rain"></canvas>
+</div>
+
+<div id="clock" aria-live="off">
+  <div id="time">--:--</div>
+  <div id="date"></div>
+</div>
+
+<nav id="dock" class="ui" aria-label="Điều khiển">
+  <button class="dbtn" data-panel="pBg" aria-expanded="false" title="Đổi hình nền">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Hình nền</span></button>
+  <button class="dbtn" data-panel="pMusic" aria-expanded="false" title="Nhạc YouTube">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Nhạc</span></button>
+  <button class="dbtn" data-panel="pFx" aria-expanded="false" title="Hiệu ứng">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h12a4 4 0 1 0-4-4"/><path d="M3 18h14"/><path d="m7 21 1-2M11 21l1-2M15 21l1-2"/></svg><span>Hiệu ứng</span></button>
+  <button class="dbtn" id="fsBtn" title="Toàn màn hình (phím F)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="fsLabel">Toàn màn hình</span></button>
+</nav>
+
+<section class="panel ui" id="pBg" hidden aria-label="Hình nền">
+  <h2>Hình nền</h2>
+  <div id="gallery"></div>
+  <h3>Thêm bằng link</h3>
+  <textarea id="bgUrl" placeholder="Dán link ảnh, video MP4, hoặc link Google Drive (một file hay cả thư mục). Nhiều link thì mỗi dòng một link, sẽ chạy thành trình chiếu." autocomplete="off" spellcheck="false"></textarea>
+  <div class="row">
+    <select id="bgType" aria-label="Loại"><option value="auto">Tự nhận</option><option value="image">Ảnh</option><option value="video">Video MP4</option></select>
+    <button class="btn pri" id="bgAdd" style="flex:1">Thêm</button>
+  </div>
+  <div class="msg" id="bgMsg"></div>
+  <h3>Trình chiếu (khi có nhiều ảnh)</h3>
+  <div class="row">
+    <span style="flex:1">Đổi ảnh sau</span>
+    <select id="slideEvery" aria-label="Thời gian đổi ảnh"><option value="1">1 phút</option><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="30">30 phút</option></select>
+  </div>
+  <label class="switch"><span>Trộn ngẫu nhiên</span><input class="tg" type="checkbox" id="slideShuffle"></label>
+  <details id="driveBox">
+    <summary>Thư mục Google Drive cần một khoá API</summary>
+    <div class="hint">Link một file Drive thì dùng được ngay. Riêng thư mục, trang cần đọc danh sách ảnh qua Google Drive API, việc này bắt buộc có khoá API của cậu. Khoá chỉ lưu trong trình duyệt này, không nằm trong code của trang. Thư mục và ảnh phải để chế độ "Bất kỳ ai có đường liên kết".</div>
+    <div class="row" style="margin-top:8px">
+      <input id="gKey" type="password" placeholder="Dán Google API key" autocomplete="off" spellcheck="false">
+      <button class="btn" id="gKeySave">Lưu</button>
+    </div>
+    <div class="msg" id="gKeyMsg"></div>
+    <div class="hint">Cách tạo: vào Google Cloud Console, bật "Google Drive API", tạo API key, rồi giới hạn khoá chỉ cho Drive API và chỉ cho địa chỉ trang này. Không có khoá thì cậu vẫn dán được nhiều link file Drive, mỗi dòng một link.</div>
+  </details>
+</section>
+
+<section class="panel ui" id="pMusic" hidden aria-label="Nhạc">
+  <h2>Nhạc YouTube</h2>
+  <div class="row">
+    <input id="ytUrl" type="url" placeholder="Dán link video hoặc playlist YouTube" autocomplete="off">
+    <button class="btn pri" id="ytLoad">Mở</button>
+  </div>
+  <div id="np">
+    <button class="btn icon" id="ytPrev" title="Bài trước" aria-label="Bài trước"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="btn icon pri" id="ytPlay" title="Phát / dừng" aria-label="Phát"><svg id="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><svg id="icPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button class="btn icon" id="ytNext" title="Bài tiếp" aria-label="Bài tiếp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <div class="ttl" id="ytTitle">Chưa có nhạc</div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="flex:none"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    <input id="ytVol" type="range" min="0" max="100" value="60" aria-label="Âm lượng">
+    <span id="ytVolTxt" style="width:3ch;text-align:right;font-variant-numeric:tabular-nums">60</span>
+  </div>
+  <div class="msg" id="ytMsg"></div>
+  <div id="ytwrap"><div id="ytPlayer"></div></div>
+  <div class="hint">Trình duyệt chỉ cho phát tiếng sau khi cậu bấm. Nên khi mở lại trang, bấm nút ▶ một lần là nhạc chạy tiếp.</div>
+</section>
+
+<section class="panel ui" id="pFx" hidden aria-label="Hiệu ứng">
+  <h2>Hiệu ứng</h2>
+  <label class="switch"><span>Zoom chậm<small>Ảnh tĩnh phóng to rất chậm</small></span><input class="tg" type="checkbox" id="fxZoom"></label>
+  <label class="switch"><span>Sương<small>Lớp sương trôi ngang</small></span><input class="tg" type="checkbox" id="fxFog"></label>
+  <label class="switch"><span>Mưa<small>Mưa rơi nhẹ</small></span><input class="tg" type="checkbox" id="fxRain"></label>
+  <label class="switch"><span>Hiện giây<small>Thêm số giây nhỏ cạnh giờ</small></span><input class="tg" type="checkbox" id="fxSec"></label>
+  <label class="switch"><span>Đồng hồ 12 giờ<small>Tắt là kiểu 24 giờ</small></span><input class="tg" type="checkbox" id="fx12"></label>
+  <div class="msg" id="wlMsg"></div>
+</section>
+
+<div id="pomo" class="ui">
+  <div id="pomoBox" hidden>
+    <div id="pomoMode">Tập trung</div>
+    <div id="pomoBig">25:00</div>
+    <div id="pomoBar"><i></i></div>
+    <div class="row">
+      <button class="btn pri" id="pmStart">Bắt đầu</button>
+      <button class="btn icon" id="pmReset" title="Làm lại" aria-label="Làm lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button class="btn icon" id="pmSkip" title="Chuyển phiên" aria-label="Chuyển phiên"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+    <div id="pomoCount"></div>
+  </div>
+  <button id="pomoPill" aria-expanded="false" title="Pomodoro 25/5">
+    <span class="dot"></span><span id="pomoPillTxt">Pomodoro</span>
+  </button>
+</div>
+
+<div id="credit" class="ui"></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEFAULT_BG = {id:'default', type:'image', name:'Sông Đà', src:'songda.jpg', builtin:true,
+  credit:'Ảnh: Sông Đà gần Mường Lay, Điện Biên · Tycho (shansov.net), <a href="https://commons.wikimedia.org/wiki/File:S%C3%B4ng_%C4%90%C3%A0.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, đã thu nhỏ'};
+const KEY = 'wf.settings.v1';
+const defaults = {bg:'default', links:[], slideMin:5, shuffle:false, slide:{idx:0,at:0}, gkey:'', fx:{zoom:true, fog:true, rain:false, sec:false, h12:false}, music:{url:'', vol:60}, pomo:{mode:'focus', running:false, endAt:0, left:25*60000, done:0}};
+let S;
+try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { S = structuredClone(defaults); }
+S.fx = Object.assign({}, defaults.fx, S.fx); S.music = Object.assign({}, defaults.music, S.music); S.pomo = Object.assign({}, defaults.pomo, S.pomo);
+if (!Array.isArray(S.links)) S.links = [];
+S.links = S.links.filter(l=>l && (l.ref||l.list));
+if (!S.slide || typeof S.slide!=='object') S.slide={idx:0,at:0};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+let toastT;
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),3200); }
+function setMsg(id, t, kind){ const el=$(id); el.textContent=t||''; el.className='msg'+(kind?' '+kind:''); }
+
+/* ---------- Clock ---------- */
+const DAYS=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const p2 = n => String(n).padStart(2,'0');
+function tick(){
+  const d=new Date(); let h=d.getHours(); let suf='';
+  if (S.fx.h12){ suf = h<12?' SA':' CH'; h = h%12||12; }
+  $('time').innerHTML = (S.fx.h12?h:p2(h)) + ':' + p2(d.getMinutes()) + (S.fx.sec?'<span class="sec">'+p2(d.getSeconds())+'</span>':'') + (suf?'<span class="sec">'+suf.trim()+'</span>':'');
+  $('date').textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' tháng ' + (d.getMonth()+1) + ' năm ' + d.getFullYear();
+  pomoRender();
+}
+setInterval(tick, 1000);
+
+/* ---------- Idle hide ---------- */
+let idleT;
+function wake(){
+  document.body.classList.remove('idle'); clearTimeout(idleT);
+  idleT = setTimeout(()=>{
+    const a=document.activeElement;
+    if (a && (a.tagName==='INPUT' && /text|url|password/.test(a.type) || a.tagName==='TEXTAREA' || a.tagName==='SELECT')) { wake(); return; }
+    document.body.classList.add('idle');
+  }, 4000);
+}
+['mousemove','mousedown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e, wake, {passive:true}));
+wake();
+
+/* ---------- Panels ---------- */
+const panels=['pBg','pMusic','pFx'];
+function closePanels(except){
+  panels.forEach(p=>{ if(p!==except){ $(p).hidden=true; } });
+  document.querySelectorAll('.dbtn[data-panel]').forEach(b=>b.setAttribute('aria-expanded', String(b.dataset.panel===except && !$(except).hidden)));
+}
+document.querySelectorAll('.dbtn[data-panel]').forEach(b=>b.addEventListener('click', ()=>{
+  const p=$(b.dataset.panel); p.hidden=!p.hidden; closePanels(b.dataset.panel);
+  if (!p.hidden) { $('pomoBox').hidden=true; $('pomoPill').setAttribute('aria-expanded','false'); }
+}));
+document.addEventListener('mousedown', e=>{
+  if (!e.target.closest('.panel,#dock,#pomo')) { closePanels(null); $('pomoBox').hidden=true; $('pomoPill').setAttribute('aria-expanded','false'); }
+});
+addEventListener('keydown', e=>{
+  if (e.key==='Escape'){ closePanels(null); $('pomoBox').hidden=true; }
+  const t=e.target; if ((t.tagName==='INPUT' && /text|url|password/.test(t.type)) || t.tagName==='TEXTAREA') return;
+  if (e.key==='f'||e.key==='F'){ toggleFs(); }
+});
+
+/* ---------- Links & Google Drive ---------- */
+// An image ref is a plain URL or "drive:FILEID"
+const W = () => Math.min(3840, Math.max(1600, Math.round(screen.width*(devicePixelRatio||1))));
+function candidates(ref, w){
+  if (ref.startsWith('drive:')){ const id=ref.slice(6); w=w||W();
+    return [`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`, `https://lh3.googleusercontent.com/d/${id}=w${w}`]; }
+  return [ref];
+}
+function parseDrive(u){
+  let url; try{ url=new URL(u); }catch(e){ return null; }
+  if (!/(^|\.)drive\.google\.com$|(^|\.)docs\.google\.com$/.test(url.hostname)) return null;
+  let m=url.pathname.match(/\/folders\/([\w-]{10,})/); if (m) return {folder:m[1]};
+  m=url.pathname.match(/\/file\/d\/([\w-]{10,})/) || url.pathname.match(/\/d\/([\w-]{10,})/); if (m) return {file:m[1]};
+  const id=url.searchParams.get('id'); if (id && /^[\w-]{10,}$/.test(id)) return /folder/.test(url.pathname)?{folder:id}:{file:id};
+  return null;
+}
+async function listFolder(fid, key){
+  const out=[]; let pt='';
+  do {
+    const q=new URLSearchParams({q:`'${fid}' in parents and trashed=false and mimeType contains 'image/'`, fields:'nextPageToken,files(id,name)', pageSize:'1000', orderBy:'name_natural', supportsAllDrives:'true', includeItemsFromAllDrives:'true', key});
+    if (pt) q.set('pageToken', pt);
+    const r=await fetch('https://www.googleapis.com/drive/v3/files?'+q);
+    let j={}; try{ j=await r.json(); }catch(e){}
+    if (!r.ok){ const msg=(j.error&&j.error.message)||('HTTP '+r.status); const e=new Error(msg); e.status=r.status; throw e; }
+    out.push(...(j.files||[])); pt=j.nextPageToken||'';
+  } while (pt);
+  return out;
+}
+function folderErr(e){
+  if (e.status===404) return 'Không thấy thư mục. Cậu kiểm tra link và để thư mục ở chế độ "Bất kỳ ai có đường liên kết".';
+  if (e.status===400) return 'Khoá API không hợp lệ.';
+  if (e.status===403) return 'Google từ chối: '+e.message+' (thường do chưa bật Drive API hoặc khoá bị giới hạn sai địa chỉ trang).';
+  return 'Không đọc được thư mục: '+e.message;
+}
+function loadImg(ref){
+  return new Promise(res=>{
+    const list=candidates(ref); let i=0;
+    const next=()=>{ if (i>=list.length) return res(null); const u=list[i++]; const im=new Image();
+      const t=setTimeout(()=>{ im.src=''; next(); }, 20000);
+      im.onload=()=>{ clearTimeout(t); res(u); }; im.onerror=()=>{ clearTimeout(t); next(); }; im.src=u; };
+    next();
+  });
+}
+function probeVideo(url){
+  return new Promise(res=>{ const v=document.createElement('video'); v.muted=true; v.preload='metadata'; let d=false; const f=x=>{ if(!d){d=true;res(x);} };
+    v.onloadedmetadata=()=>f(true); v.onerror=()=>f(false); v.src=url; setTimeout(()=>f(false),15000); });
+}
+
+let items=[]; // {id,type:'image'|'video'|'album',name,ref?,list?,folder?,builtin?}
+function loadItems(){ items=[DEFAULT_BG, ...S.links]; renderGallery(); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function thumbOf(it){ const r = it.type==='album' ? (it.list||[])[0] : it.ref; if (!r) return ''; return r.startsWith('drive:') ? candidates(r,480)[0] : r; }
+function renderGallery(){
+  $('gallery').innerHTML = items.map(it=>{
+    const th=it.builtin?it.src:thumbOf(it);
+    const media = it.type==='video' ? `<video src="${esc(it.ref)}" muted preload="metadata"></video>` : (th?`<img src="${esc(th)}" alt="" loading="lazy">`:'');
+    const tag = it.builtin?'Mặc định': it.type==='video'?'Video': it.type==='album'?`${(it.list||[]).length} ảnh${it.folder?' · Drive':''}`:'Ảnh';
+    return `<div class="tile${it.id===S.bg?' sel':''}" role="button" tabindex="0" data-id="${esc(it.id)}" title="${esc(it.name)}">${media}<span class="tag">${esc(tag)}</span>
+    ${it.builtin?'':`<button class="del" data-del="${esc(it.id)}" aria-label="Xoá"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}</div>`;
+  }).join('');
+}
+$('gallery').addEventListener('click', e=>{
+  const d=e.target.closest('[data-del]');
+  if (d){ e.stopPropagation(); const id=d.dataset.del; S.links=S.links.filter(l=>l.id!==id); if (S.bg===id) S.bg='default'; save(); loadItems(); applyBg(); return; }
+  const t=e.target.closest('.tile'); if(!t) return; S.bg=t.dataset.id; S.slide={idx:0,at:0}; save(); renderGallery(); applyBg();
+});
+$('gallery').addEventListener('keydown', e=>{ if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('tile')){ e.preventDefault(); e.target.click(); } });
+
+const isVideoUrl = u => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u);
+$('bgAdd').addEventListener('click', async ()=>{
+  const lines=$('bgUrl').value.split(/\s+/).map(x=>x.trim()).filter(Boolean);
+  if (!lines.length){ setMsg('bgMsg','Dán ít nhất một link nhé.','err'); return; }
+  const bad=lines.find(l=>!/^https?:\/\//i.test(l)); if (bad){ setMsg('bgMsg','Link cần bắt đầu bằng https:// ('+bad.slice(0,40)+')','err'); return; }
+  const sel=$('bgType').value; const btn=$('bgAdd'); btn.disabled=true;
+  try {
+    const id='l'+Date.now().toString(36);
+    // one Drive folder
+    if (lines.length===1){ const dv=parseDrive(lines[0]);
+      if (dv && dv.folder){
+        if (!S.gkey){ $('driveBox').open=true; setMsg('bgMsg','Đây là thư mục Drive. Cần khoá API (mục bên dưới) để trang đọc được danh sách ảnh.','err'); return; }
+        setMsg('bgMsg','Đang đọc thư mục Drive...');
+        let files; try{ files=await listFolder(dv.folder, S.gkey); }catch(e){ setMsg('bgMsg', folderErr(e), 'err'); return; }
+        if (!files.length){ setMsg('bgMsg','Thư mục không có ảnh nào (hoặc ảnh chưa được chia sẻ công khai).','err'); return; }
+        const list=files.map(f=>'drive:'+f.id);
+        const ok=await loadImg(list[0]); if (!ok){ setMsg('bgMsg','Đọc được '+files.length+' ảnh nhưng ảnh đầu không hiện. Cậu kiểm tra quyền chia sẻ của ảnh nhé.','err'); return; }
+        S.links.push({id,type:'album',name:'Thư mục Drive ('+files.length+' ảnh)',list,folder:dv.folder}); S.bg=id; S.slide={idx:0,at:0}; save(); loadItems(); applyBg();
+        $('bgUrl').value=''; setMsg('bgMsg',`Đã thêm ${files.length} ảnh từ Drive, đổi ảnh mỗi ${S.slideMin} phút.`,'ok'); return;
+      }
+    }
+    // video (single)
+    if (lines.length===1 && (sel==='video' || (sel==='auto' && isVideoUrl(lines[0])))){
+      const dv=parseDrive(lines[0]); const url = dv&&dv.file ? `https://drive.google.com/uc?export=download&id=${dv.file}` : lines[0];
+      setMsg('bgMsg','Đang thử tải video...');
+      if (!await probeVideo(url)){ setMsg('bgMsg', dv?'Drive không cho phát video trực tiếp ở đây. Cậu dùng link thẳng tới file .mp4 nhé.':'Không phát được video này. Link cần trỏ thẳng tới file .mp4.','err'); return; }
+      S.links.push({id,type:'video',name:'Video',ref:url}); S.bg=id; save(); loadItems(); applyBg(); $('bgUrl').value=''; setMsg('bgMsg','Đã thêm video.','ok'); return;
+    }
+    // images (one or many)
+    const refs=[]; for (const l of lines){ const dv=parseDrive(l);
+      if (dv && dv.folder){ setMsg('bgMsg','Thư mục Drive cần dán riêng một mình một dòng.','err'); return; }
+      refs.push(dv&&dv.file ? 'drive:'+dv.file : l); }
+    setMsg('bgMsg', refs.length>1?`Đang kiểm tra ${refs.length} ảnh...`:'Đang thử tải ảnh...');
+    // check only the first few, so a long list doesn't hit Drive's rate limit; the slideshow skips broken ones later
+    const good=[]; let failed=0;
+    for (const [i,r] of refs.entries()){ if (i>=3){ good.push(r); continue; } if (await loadImg(r)) good.push(r); else failed++; }
+    if (!good.length){ setMsg('bgMsg','Không mở được link nào. Link cần trỏ thẳng tới file ảnh, còn file Drive phải để "Bất kỳ ai có đường liên kết".','err'); return; }
+    if (good.length===1) S.links.push({id,type:'image',name:'Ảnh',ref:good[0]});
+    else S.links.push({id,type:'album',name:`Bộ ${good.length} ảnh`,list:good});
+    S.bg=id; S.slide={idx:0,at:0}; save(); loadItems(); applyBg(); $('bgUrl').value='';
+    setMsg('bgMsg', `Đã thêm ${good.length} ảnh.`+(failed?` ${failed} link không mở được nên tớ bỏ qua.`:''), failed?'err':'ok');
+  } finally { btn.disabled=false; }
+});
+$('gKey').value=S.gkey||'';
+$('gKeySave').addEventListener('click', ()=>{ S.gkey=$('gKey').value.trim(); save(); setMsg('gKeyMsg', S.gkey?'Đã lưu khoá trong trình duyệt này.':'Đã xoá khoá.','ok'); });
+$('slideEvery').value=String(S.slideMin);
+$('slideEvery').addEventListener('change', e=>{ S.slideMin=+e.target.value; S.slide.at=Date.now(); save(); });
+$('slideShuffle').checked=!!S.shuffle;
+$('slideShuffle').addEventListener('change', e=>{ S.shuffle=e.target.checked; save(); });
+// refresh Drive folders on open so new photos show up
+async function refreshFolders(){
+  if (!S.gkey) return; let changed=false;
+  for (const it of S.links){ if (it.type!=='album' || !it.folder) continue;
+    try{ const f=await listFolder(it.folder,S.gkey); if (f.length){ const list=f.map(x=>'drive:'+x.id); if (list.join()!==it.list.join()){ it.list=list; it.name='Thư mục Drive ('+f.length+' ảnh)'; changed=true; } } }catch(e){} }
+  if (changed){ save(); loadItems(); }
+}
+
+/* ---------- Background render ---------- */
+const imA=$('imA'), imB=$('imB'), vA=$('vA'), vB=$('vB');
+let imFront=imA, imBack=imB;
+let vFront=vA, vBack=vB, vLoopOn=false, fading=false, showToken=0;
+function stopVideos(){ vLoopOn=false; [vA,vB].forEach(v=>{ v.loop=false; v.pause(); v.classList.remove('on','front'); v.removeAttribute('src'); v.load(); }); }
+function curItem(){ return items.find(i=>i.id===S.bg) || DEFAULT_BG; }
+async function showImage(ref, credit){
+  const tok=++showToken;
+  const url = await loadImg(ref);
+  if (tok!==showToken) return false;
+  if (!url) return false;
+  imBack.src=url; imBack.classList.remove('zoom');
+  void imBack.offsetWidth;
+  imBack.classList.add('on','front'); if (S.fx.zoom) imBack.classList.add('zoom');
+  imFront.classList.remove('front');
+  const old=imFront; setTimeout(()=>{ if (old!==imFront) old.classList.remove('on','zoom'); }, 1700);
+  imFront=imBack; imBack=old;
+  $('credit').innerHTML = credit || '';
+  return true;
+}
+function hideImages(){ showToken++; [imA,imB].forEach(i=>i.classList.remove('on','front','zoom')); }
+async function applyBg(){
+  const it=curItem();
+  if (it.id!==S.bg){ S.bg=it.id; save(); }
+  if (it.type==='video'){
+    hideImages(); stopVideos(); $('credit').innerHTML='';
+    vFront=vA; vBack=vB; fading=false;
+    [vA,vB].forEach(v=>{ v.muted=true; v.src=it.ref; });
+    vA.onerror=()=>toast('Không phát được video này. Cậu thử link MP4 (H.264) khác nhé.');
+    vA.oncanplay=()=>{ vA.classList.add('on','front'); };
+    vA.play().catch(()=>{});
+    vLoopOn=true; requestAnimationFrame(loopCheck);
+  } else {
+    stopVideos();
+    if (it.builtin){ await showImage(it.src, it.credit); }
+    else if (it.type==='image'){ if (!await showImage(it.ref)) { toast('Không tải được ảnh nền, quay về ảnh mặc định.'); S.bg='default'; save(); renderGallery(); applyBg(); } }
+    else { await slideShow(false); }
+  }
+  applyFx();
+}
+// slideshow: index and next-change time are saved, so it continues after reload
+async function slideShow(advance){
+  const it=curItem(); if (it.type!=='album' || !it.list || !it.list.length) return;
+  const n=it.list.length; let idx=(S.slide.idx|0)%n;
+  if (advance){ idx = S.shuffle && n>2 ? (idx+1+Math.floor(Math.random()*(n-1)))%n : (idx+1)%n; }
+  for (let tries=0; tries<Math.min(n,5); tries++){
+    if (await showImage(it.list[idx])){ S.slide={idx, at:Date.now()}; save(); return; }
+    idx=(idx+1)%n;
+  }
+  toast('Không tải được ảnh nào trong bộ này. Cậu kiểm tra quyền chia sẻ nhé.');
+}
+setInterval(()=>{ const it=curItem(); if (it.type==='album' && Date.now()-(S.slide.at||0) >= S.slideMin*60000) slideShow(true); }, 5000);
+// seamless loop: crossfade a second copy near the end
+function loopCheck(){
+  if (!vLoopOn) return;
+  const v=vFront, d=v.duration;
+  if (d && isFinite(d)){
+    if (d < 2.5){ v.loop=true; }
+    else if (!fading && v.currentTime > d - 0.85){
+      fading=true; const nb=vBack;
+      nb.currentTime=0;
+      nb.play().then(()=>{
+        nb.classList.add('front','on'); v.classList.remove('front');
+        setTimeout(()=>{ v.classList.remove('on'); v.pause(); vBack=v; vFront=nb; fading=false; }, 850);
+      }).catch(()=>{ v.currentTime=0; v.play().catch(()=>{}); fading=false; });
+    }
+  }
+  requestAnimationFrame(loopCheck);
+}
+vA.addEventListener('ended', e=>{ if(vLoopOn && !fading){ e.target.currentTime=0; e.target.play().catch(()=>{}); } });
+vB.addEventListener('ended', e=>{ if(vLoopOn && !fading){ e.target.currentTime=0; e.target.play().catch(()=>{}); } });
+
+/* ---------- Effects ---------- */
+function makeFog(){
+  const c=document.createElement('canvas'); c.width=1024; c.height=512; const g=c.getContext('2d');
+  let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  for (let i=0;i<70;i++){
+    const x=rnd()*1024, y=150+rnd()*300, r=60+rnd()*170;
+    for (const dx of [-1024,0,1024]){
+      const gr=g.createRadialGradient(x+dx,y,0,x+dx,y,r);
+      gr.addColorStop(0,'rgba(235,242,244,'+(0.10+rnd()*0.10)+')'); gr.addColorStop(1,'rgba(235,242,244,0)');
+      g.fillStyle=gr; g.beginPath(); g.arc(x+dx,y,r,0,Math.PI*2); g.fill();
+    }
+  }
+  return c.toDataURL('image/png');
+}
+const fogUrl=makeFog();
+$('fog1').style.backgroundImage=`url(${fogUrl})`; $('fog2').style.backgroundImage=`url(${fogUrl})`;
+
+const rc=$('rain'), rx=rc.getContext('2d'); let drops=[], rainOn=false;
+function sizeRain(){ const dpr=Math.min(devicePixelRatio||1,2); rc.width=innerWidth*dpr; rc.height=innerHeight*dpr; rx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.round(innerWidth*innerHeight/4500); drops=Array.from({length:n},()=>newDrop(true)); }
+function newDrop(any){ return {x:Math.random()*(innerWidth+200)-100, y:any?Math.random()*innerHeight:-30-Math.random()*200, l:10+Math.random()*18, v:9+Math.random()*9, a:0.12+Math.random()*0.25}; }
+function rainFrame(){
+  if (!rainOn) return;
+  rx.clearRect(0,0,innerWidth,innerHeight); rx.lineCap='round';
+  for (const d of drops){
+    rx.strokeStyle=`rgba(210,225,235,${d.a})`; rx.lineWidth=1;
+    rx.beginPath(); rx.moveTo(d.x,d.y); rx.lineTo(d.x-d.l*0.18,d.y+d.l); rx.stroke();
+    d.y+=d.v; d.x-=d.v*0.18;
+    if (d.y>innerHeight){ Object.assign(d,newDrop(false)); }
+  }
+  requestAnimationFrame(rainFrame);
+}
+addEventListener('resize', ()=>{ if(rainOn) sizeRain(); });
+
+function applyFx(){
+  const isImg = curItem().type!=='video';
+  imFront.classList.toggle('zoom', S.fx.zoom && isImg);
+  $('fog1').classList.toggle('on', S.fx.fog); $('fog2').classList.toggle('on', S.fx.fog);
+  const want=S.fx.rain;
+  if (want && !rainOn){ rainOn=true; sizeRain(); rc.classList.add('on'); requestAnimationFrame(rainFrame); }
+  if (!want && rainOn){ rainOn=false; rc.classList.remove('on'); setTimeout(()=>rx.clearRect(0,0,innerWidth,innerHeight),800); }
+  $('fxZoom').checked=S.fx.zoom; $('fxFog').checked=S.fx.fog; $('fxRain').checked=S.fx.rain; $('fxSec').checked=S.fx.sec; $('fx12').checked=S.fx.h12;
+}
+[['fxZoom','zoom'],['fxFog','fog'],['fxRain','rain'],['fxSec','sec'],['fx12','h12']].forEach(([id,k])=>$(id).addEventListener('change',e=>{ S.fx[k]=e.target.checked; save(); applyFx(); tick(); }));
+
+/* ---------- Fullscreen + wake lock ---------- */
+let wl=null;
+async function lockOn(){
+  if (!('wakeLock' in navigator)){ setMsg('wlMsg','Trình duyệt này không hỗ trợ giữ màn hình sáng. Cậu có thể chỉnh trong cài đặt máy.','err'); return; }
+  try { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', ()=>{ wl=null; showWl(); }); }
+  catch(e){ wl=null; setMsg('wlMsg','Không bật được giữ màn hình sáng ở trang này ('+(e.name||'lỗi')+').','err'); return; }
+  showWl();
+}
+function showWl(){ if (wl) setMsg('wlMsg','Đang giữ màn hình không tắt (khi ở toàn màn hình).','ok'); else if (document.fullscreenElement) setMsg('wlMsg','Chưa giữ được màn hình sáng.','err'); else setMsg('wlMsg','Mở toàn màn hình thì trang sẽ giữ màn hình không tự tắt.'); }
+async function lockOff(){ try{ wl && await wl.release(); }catch(e){} wl=null; showWl(); }
+async function toggleFs(){
+  try {
+    if (!document.fullscreenElement){ await document.documentElement.requestFullscreen({navigationUI:'hide'}); }
+    else { await document.exitFullscreen(); }
+  } catch(e){ toast('Trình duyệt không cho mở toàn màn hình ở đây.'); }
+}
+$('fsBtn').addEventListener('click', toggleFs);
+document.addEventListener('fullscreenchange', ()=>{
+  const on=!!document.fullscreenElement; $('fsLabel').textContent = on?'Thoát toàn màn hình':'Toàn màn hình';
+  if (on) lockOn(); else lockOff();
+});
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible'){ if(document.fullscreenElement && !wl) lockOn(); pomoCheck(); pomoRender(); } });
+showWl();
+
+/* ---------- YouTube ---------- */
+let yt=null, ytReady=false, ytApiState='idle', pending=null;
+function parseYT(raw){
+  let u; try{ u=new URL(raw.trim()); }catch(e){ return null; }
+  const host=u.hostname.replace(/^www\.|^m\.|^music\./,'');
+  let v=null, list=u.searchParams.get('list');
+  if (host==='youtu.be') v=u.pathname.slice(1).split('/')[0];
+  else if (host==='youtube.com' || host==='youtube-nocookie.com'){
+    if (u.pathname==='/watch') v=u.searchParams.get('v');
+    else { const m=u.pathname.match(/^\/(embed|shorts|live|v)\/([\w-]{6,})/); if (m) v=m[2]; }
+  } else return null;
+  if (v && !/^[\w-]{6,}$/.test(v)) v=null;
+  if (list && !/^[\w-]+$/.test(list)) list=null;
+  if (list && /^RD/.test(list) && !v) { /* mixes need a video */ }
+  if (!v && !list) return null;
+  return {v, list, start: parseInt(u.searchParams.get('t')||u.searchParams.get('start')||'0',10)||0};
+}
+function loadApi(){
+  if (ytApiState!=='idle') return;
+  ytApiState='loading';
+  window.onYouTubeIframeAPIReady=()=>{ ytApiState='ready'; if (pending){ const p=pending; pending=null; makePlayer(p.info,p.auto); } };
+  const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; s.async=true;
+  s.onerror=()=>{ ytApiState='failed'; setMsg('ytMsg','Không tải được trình phát YouTube ở trang này (mạng chặn hoặc trang không cho nhúng YouTube).','err'); };
+  document.head.appendChild(s);
+  setTimeout(()=>{ if (ytApiState==='loading'){ ytApiState='failed'; setMsg('ytMsg','Trình phát YouTube không phản hồi. Nếu cậu đang mở bản xem trước trong Claude thì YouTube bị chặn ở đó, hãy dùng link chính.','err'); } }, 12000);
+}
+function setPlayIcon(playing){ $('icPlay').style.display=playing?'none':''; $('icPause').style.display=playing?'':'none'; $('ytPlay').setAttribute('aria-label', playing?'Dừng':'Phát'); }
+const ERR={2:'Link YouTube không hợp lệ.',5:'Video này không phát được trong trình duyệt.',100:'Video không tồn tại hoặc đã bị ẩn/riêng tư.',101:'Chủ video không cho phát ngoài YouTube. Cậu thử bài hoặc playlist khác nhé.',150:'Chủ video không cho phát ngoài YouTube. Cậu thử bài hoặc playlist khác nhé.',153:'YouTube từ chối vì trang không gửi thông tin nguồn (referrer).'};
+function makePlayer(info, auto){
+  if (ytApiState!=='ready'){ pending={info,auto}; loadApi(); return; }
+  if (yt){ try{ yt.destroy(); }catch(e){} yt=null; ytReady=false; $('ytwrap').innerHTML='<div id="ytPlayer"></div>'; }
+  $('ytwrap').classList.add('show');
+  const vars={autoplay:auto?1:0, playsinline:1, rel:0, modestbranding:1, origin:location.origin};
+  if (info.list){ vars.list=info.list; vars.listType='playlist'; }
+  if (info.start) vars.start=info.start;
+  yt=new YT.Player('ytPlayer',{ host:'https://www.youtube.com', videoId: info.v || undefined, playerVars: vars,
+    events:{
+      onReady:e=>{ ytReady=true; e.target.setVolume(S.music.vol); e.target.unMute();
+        if (!info.v && info.list){ if (auto) e.target.loadPlaylist({list:info.list, listType:'playlist'}); else e.target.cuePlaylist({list:info.list, listType:'playlist'}); }
+        if (auto) e.target.playVideo();
+        setMsg('ytMsg', auto?'':'Sẵn sàng. Bấm ▶ để phát.');
+        updTitle(); },
+      onStateChange:e=>{ const st=e.data; setPlayIcon(st===1||st===3);
+        if (st===1){ setMsg('ytMsg',''); updTitle(); }
+        if (st===0){ const pl=yt.getPlaylist&&yt.getPlaylist(); if (!pl || !pl.length){ yt.seekTo(0); yt.playVideo(); } else if (yt.getPlaylistIndex()===pl.length-1){ yt.playVideoAt(0); } } },
+      onError:e=>{ setMsg('ytMsg', ERR[e.data]||('YouTube báo lỗi ('+e.data+').'), 'err');
+        const pl=yt.getPlaylist&&yt.getPlaylist(); if (pl && pl.length>1 && (e.data===101||e.data===150||e.data===100)){ setTimeout(()=>{ try{ yt.nextVideo(); }catch(x){} }, 1500); setMsg('ytMsg', (ERR[e.data]||'Lỗi')+' Tớ bỏ qua bài này.', 'err'); } }
+    }});
+}
+function updTitle(){ try{ const d=yt.getVideoData(); const pl=yt.getPlaylist(); const idx=yt.getPlaylistIndex();
+  $('ytTitle').textContent = d && d.title ? d.title + (pl&&pl.length?`  (${idx+1}/${pl.length})`:'') : 'Đang tải...'; }catch(e){} }
+function openUrl(auto){
+  const raw=$('ytUrl').value; const info=parseYT(raw);
+  if (!info){ setMsg('ytMsg','Link chưa đúng. Ví dụ: https://www.youtube.com/watch?v=... hoặc link playlist có "list=".','err'); return; }
+  S.music.url=raw.trim(); save(); setMsg('ytMsg','Đang mở...'); $('ytTitle').textContent='Đang tải...';
+  makePlayer(info, auto);
+}
+$('ytLoad').addEventListener('click', ()=>openUrl(true));
+$('ytUrl').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); openUrl(true); } });
+$('ytPlay').addEventListener('click', ()=>{
+  if (!yt || !ytReady){ if ($('ytUrl').value.trim()) openUrl(true); else setMsg('ytMsg','Dán link YouTube vào ô trên trước nhé.','err'); return; }
+  const st=yt.getPlayerState(); if (st===1||st===3) yt.pauseVideo(); else yt.playVideo();
+});
+$('ytNext').addEventListener('click', ()=>{ if (yt&&ytReady){ const pl=yt.getPlaylist(); if (pl&&pl.length) yt.nextVideo(); else { yt.seekTo(0); yt.playVideo(); } } });
+$('ytPrev').addEventListener('click', ()=>{ if (yt&&ytReady){ const pl=yt.getPlaylist(); if (pl&&pl.length && yt.getCurrentTime()<4) yt.previousVideo(); else yt.seekTo(0); } });
+$('ytVol').addEventListener('input', e=>{ S.music.vol=+e.target.value; $('ytVolTxt').textContent=S.music.vol; if (yt&&ytReady){ yt.setVolume(S.music.vol); if (S.music.vol>0) yt.unMute(); } save(); });
+
+/* ---------- Pomodoro (timestamp based) ---------- */
+const DUR={focus:25*60000, brk:5*60000};
+const P=S.pomo;
+const fmt=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return p2(Math.floor(s/60))+':'+p2(s%60); };
+function leftMs(){ return P.running ? P.endAt-Date.now() : P.left; }
+let actx=null;
+function chime(){
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime; [0,0.35,0.7].forEach((o,i)=>{ const os=actx.createOscillator(), g=actx.createGain(); os.type='sine'; os.frequency.value=[660,880,990][i];
+      g.gain.setValueAtTime(0,t+o); g.gain.linearRampToValueAtTime(0.25,t+o+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+o+0.9); os.connect(g).connect(actx.destination); os.start(t+o); os.stop(t+o+1); }); }catch(e){}
+}
+function pomoCheck(){
+  // roll over phases that ended, even while the tab was hidden
+  let rolled=false;
+  while (P.running && Date.now() >= P.endAt){
+    if (P.mode==='focus') P.done++;
+    const end=P.endAt; P.mode = P.mode==='focus'?'brk':'focus'; P.endAt = end + DUR[P.mode]; rolled=true;
+  }
+  if (rolled){ save(); chime(); toast(P.mode==='brk'?'Hết 25 phút, nghỉ 5 phút nhé.':'Hết giờ nghỉ, vào phiên tập trung mới.'); }
+}
+function pomoRender(){
+  pomoCheck();
+  const ms=leftMs(), total=DUR[P.mode];
+  $('pomoMode').textContent = P.mode==='focus'?'Tập trung':'Nghỉ ngắn';
+  $('pomoBig').textContent = fmt(ms);
+  $('pomoBar').firstElementChild.style.width = (100*(1-ms/total)).toFixed(2)+'%';
+  $('pmStart').textContent = P.running?'Tạm dừng':(ms<total?'Tiếp tục':'Bắt đầu');
+  $('pomoCount').textContent = P.done? `Đã xong ${P.done} phiên tập trung` : '25 phút tập trung, 5 phút nghỉ';
+  const started = P.running || ms<total;
+  $('pomoPillTxt').textContent = started ? fmt(ms) : 'Pomodoro';
+  const pill=$('pomoPill'); pill.classList.toggle('brk', P.mode==='brk'); pill.classList.toggle('paused', !P.running);
+  $('pomo').classList.toggle('running', P.running);
+  document.title = P.running ? `${fmt(ms)} · ${P.mode==='focus'?'Tập trung':'Nghỉ'}` : 'Hình nền tập trung';
+}
+$('pomoPill').addEventListener('click', ()=>{ const b=$('pomoBox'); b.hidden=!b.hidden; $('pomoPill').setAttribute('aria-expanded', String(!b.hidden)); if(!b.hidden) closePanels(null); });
+$('pmStart').addEventListener('click', ()=>{
+  if (P.running){ P.left=P.endAt-Date.now(); P.running=false; }
+  else { P.endAt=Date.now()+P.left; P.running=true; try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(e){} }
+  save(); pomoRender();
+});
+$('pmReset').addEventListener('click', ()=>{ P.running=false; P.mode='focus'; P.left=DUR.focus; save(); pomoRender(); });
+$('pmSkip').addEventListener('click', ()=>{ const was=P.running; P.mode=P.mode==='focus'?'brk':'focus'; P.left=DUR[P.mode]; if(was){ P.endAt=Date.now()+P.left; } save(); pomoRender(); });
+// background tabs throttle timers; this keeps the rollover and chime close to on time
+setInterval(()=>{ if (P.running) pomoCheck(); }, 5000);
+
+/* ---------- Boot ---------- */
+(async ()=>{
+  tick(); applyFx();
+  $('ytVol').value=S.music.vol; $('ytVolTxt').textContent=S.music.vol;
+  loadItems(); applyBg(); refreshFolders();
+  if (S.music.url){ $('ytUrl').value=S.music.url; const info=parseYT(S.music.url); if (info){ $('ytTitle').textContent='Bấm ▶ để phát tiếp'; makePlayer(info,false); } }
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
