@@ -23,8 +23,7 @@ body.idle,body.idle *{cursor:none!important}
 .bgvid{transition:opacity .8s linear}
 .bgvid.front{z-index:2}
 .bgimg.zoom{animation:kb 50s ease-in-out infinite alternate}
-@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
-#shade{position:absolute;inset:0;z-index:3;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 30%,rgba(0,0,0,.38) 100%),linear-gradient(to top,rgba(0,0,0,.35),rgba(0,0,0,0) 40%)}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.06) translate(-.8%,-.5%)}}
 .fog{position:absolute;top:0;bottom:0;left:0;width:200vw;z-index:4;background-repeat:repeat-x;background-size:100vw 100%;opacity:0;transition:opacity 1.5s;pointer-events:none;will-change:transform;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 80%,transparent 100%)}
 #stage.ready .fog.on{opacity:.6}
 #stage.ready #fog2.on{opacity:.4}
@@ -37,23 +36,24 @@ body.wallonly #clock,body.wallonly #pomo,body.wallonly #credit{opacity:0!importa
 #rain{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s}
 #rain.on{opacity:1}
 
-#clock{position:fixed;left:0;right:0;top:50%;transform:translateY(-58%);z-index:10;text-align:center;pointer-events:none;text-shadow:0 2px 30px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.35)}
+#clock{position:fixed;left:0;right:0;top:50%;transform:translateY(-58%);z-index:10;text-align:center;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.2),0 4px 24px rgba(0,0,0,.18)}
 #time{font:200 clamp(88px,17vw,260px)/1 "Outfit",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #time .sec{font-size:.3em;font-weight:300;opacity:.7;margin-left:.15em;vertical-align:.95em}
-#date{margin-top:.6em;font-size:clamp(16px,1.8vw,26px);font-weight:300;color:var(--soft);letter-spacing:.01em}
+#date{margin-top:.5em;font-size:clamp(15px,1.5vw,22px);font-weight:300;color:rgba(255,255,255,.88);letter-spacing:.02em}
 
 .ui{transition:opacity .5s ease,transform .5s ease}
 body.idle .ui{opacity:0;pointer-events:none}
 body.idle #dock{transform:translate(-50%,12px)}
 
-#dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line)}
-.dbtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;white-space:nowrap}
-.dbtn:hover,.dbtn[aria-expanded=true]{background:rgba(255,255,255,.12)}
-.dbtn svg{width:20px;height:20px;flex:none}
+#dock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dbtn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;cursor:pointer;opacity:.82;transition:opacity .2s,background .2s}
+.dbtn span{display:none}
+.dbtn:hover{opacity:1}
+.dbtn:hover,.dbtn[aria-expanded=true],.dbtn[aria-pressed=true]{background:rgba(255,255,255,.14);opacity:1}
+.dbtn svg{width:18px;height:18px;flex:none;stroke-width:1.5}
 .dbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:640px){.dbtn span{display:none}.dbtn{padding:0 13px}}
 
-.panel{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:21;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:18px;border-radius:20px;background:rgba(12,19,21,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.panel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:21;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:18px;border-radius:20px;background:rgba(12,19,21,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .panel[hidden]{display:none}
 .panel h2{margin:0 0 12px;font-size:16px;font-weight:600}
 .panel h3{margin:16px 0 8px;font-size:13px;font-weight:500;color:var(--soft)}
@@ -100,14 +100,15 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 #ytwrap.show{display:block}
 #ytwrap iframe,#ytwrap>div{width:100%;height:100%;display:block}
 
-#pomo{position:fixed;right:20px;bottom:22px;z-index:20}
-#pomoPill{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;font-variant-numeric:tabular-nums}
+#pomo{position:fixed;right:20px;bottom:20px;z-index:20}
+#pomoPill{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(0,0,0,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;font-size:13px;font-weight:300;letter-spacing:.02em;font-variant-numeric:tabular-nums;opacity:.85}
+#pomoPill:hover{opacity:1}
 #pomoPill svg{width:18px;height:18px}
 #pomoPill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 #pomoPill.brk .dot{background:#9ecbff}
 #pomoPill.paused .dot{background:rgba(255,255,255,.4)}
 body.idle #pomo.running{opacity:.55}
-body.idle #pomo.running #pomoPill{pointer-events:none;background:rgba(0,0,0,.25);border-color:transparent}
+body.idle #pomo.running #pomoPill{pointer-events:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 #pomoBox{position:absolute;right:0;bottom:56px;width:260px;padding:18px;border-radius:20px;background:rgba(12,19,21,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);text-align:center}
 #pomoBox[hidden]{display:none}
 #pomoMode{font-size:13px;color:var(--soft)}
@@ -117,7 +118,7 @@ body.idle #pomo.running #pomoPill{pointer-events:none;background:rgba(0,0,0,.25)
 #pomoBox .row{justify-content:center}
 #pomoCount{margin-top:10px;font-size:12.5px;color:var(--soft)}
 
-#credit{position:fixed;left:16px;top:12px;z-index:19;font-size:11.5px;color:rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:40vw}
+#credit{position:fixed;left:16px;top:12px;z-index:19;font-size:11px;font-weight:300;color:rgba(255,255,255,.5);text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:40vw}
 #credit a{color:inherit}
 @media(max-width:900px){#credit{display:none}}
 #toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:rgba(12,19,21,.88);border:1px solid var(--line);font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;max-width:calc(100vw - 32px);text-align:center}
@@ -131,7 +132,6 @@ body.idle #pomo.running #pomoPill{pointer-events:none;background:rgba(0,0,0,.25)
   <img class="bgimg" id="imB" alt="">
   <video class="bgvid" id="vA" muted playsinline preload="auto"></video>
   <video class="bgvid" id="vB" muted playsinline preload="auto"></video>
-  <div id="shade"></div>
   <div class="fog" id="fog1"></div>
   <div class="fog" id="fog2"></div>
   <canvas id="rain"></canvas>
@@ -143,15 +143,15 @@ body.idle #pomo.running #pomoPill{pointer-events:none;background:rgba(0,0,0,.25)
 </div>
 
 <nav id="dock" class="ui" aria-label="Điều khiển">
-  <button class="dbtn" data-panel="pBg" aria-expanded="false" title="Đổi hình nền">
+  <button class="dbtn" data-panel="pBg" aria-expanded="false" title="Đổi hình nền" aria-label="Hình nền">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Hình nền</span></button>
-  <button class="dbtn" data-panel="pMusic" aria-expanded="false" title="Nhạc YouTube">
+  <button class="dbtn" data-panel="pMusic" aria-expanded="false" title="Nhạc YouTube" aria-label="Nhạc">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Nhạc</span></button>
-  <button class="dbtn" data-panel="pFx" aria-expanded="false" title="Hiệu ứng">
+  <button class="dbtn" data-panel="pFx" aria-expanded="false" title="Hiệu ứng" aria-label="Hiệu ứng">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h12a4 4 0 1 0-4-4"/><path d="M3 18h14"/><path d="m7 21 1-2M11 21l1-2M15 21l1-2"/></svg><span>Hiệu ứng</span></button>
   <button class="dbtn" id="wallBtn" aria-pressed="false" title="Chỉ hiện hình nền (phím H)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="wallLabel">Chỉ nền</span></button>
-  <button class="dbtn" id="fsBtn" title="Toàn màn hình (phím F)">
+  <button class="dbtn" id="fsBtn" title="Toàn màn hình (phím F)" aria-label="Toàn màn hình">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="fsLabel">Toàn màn hình</span></button>
 </nav>
 
@@ -242,7 +242,7 @@ const $ = id => document.getElementById(id);
 const DEFAULT_BG = {id:'default', type:'image', name:'Sông Đà', src:'songda.jpg', builtin:true,
   credit:'Ảnh: Sông Đà gần Mường Lay, Điện Biên · Tycho (shansov.net), <a href="https://commons.wikimedia.org/wiki/File:S%C3%B4ng_%C4%90%C3%A0.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, đã thu nhỏ'};
 const KEY = 'wf.settings.v1';
-const defaults = {bg:'default', links:[], wallOnly:false, autoSlide:false, slideMin:5, shuffle:false, slide:{idx:0,at:0}, gkey:'', fx:{zoom:true, fog:true, rain:false, sec:false, h12:false}, music:{url:'', vol:60}, pomo:{mode:'focus', running:false, endAt:0, left:25*60000, done:0}};
+const defaults = {bg:'default', links:[], wallOnly:false, autoSlide:false, slideMin:5, shuffle:false, slide:{idx:0,at:0}, gkey:'', fx:{zoom:true, fog:false, rain:false, sec:false, h12:false}, music:{url:'', vol:60}, pomo:{mode:'focus', running:false, endAt:0, left:25*60000, done:0}};
 let S;
 try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { S = structuredClone(defaults); }
 S.fx = Object.assign({}, defaults.fx, S.fx); S.music = Object.assign({}, defaults.music, S.music); S.pomo = Object.assign({}, defaults.pomo, S.pomo);
@@ -253,6 +253,8 @@ S.links = S.links.flatMap(l=> (l.type==='album' && !l.folder) ? l.list.map((r,i)
 if (S.links.some(l=>l.id===S.bg+'_0')) S.bg=S.bg+'_0';
 if (!S.slide || typeof S.slide!=='object') S.slide={idx:0,at:0};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+// v2: the photo shows clean by default, so fog and rain are switched off once for older saved settings
+if ((S.v|0) < 2){ S.fx.fog=false; S.fx.rain=false; S.v=2; save(); }
 
 let toastT;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),3200); }
@@ -566,8 +568,10 @@ function applyWall(){
   document.body.classList.toggle('wallonly', S.wallOnly);
   $('wallBtn').setAttribute('aria-pressed', String(S.wallOnly));
   $('wallLabel').textContent = S.wallOnly ? 'Hiện giờ' : 'Chỉ nền';
+  $('wallBtn').setAttribute('aria-label', S.wallOnly ? 'Hiện lại giờ' : 'Chỉ hiện hình nền');
+  $('wallBtn').title = S.wallOnly ? 'Hiện lại giờ (phím H)' : 'Chỉ hiện hình nền (phím H)';
 }
-function toggleWall(){ S.wallOnly=!S.wallOnly; save(); applyWall(); if (S.wallOnly){ closePanels(null); $('pomoBox').hidden=true; toast('Chỉ còn hình nền. Rê chuột rồi bấm "Hiện giờ" hoặc phím H để hiện lại.'); } }
+function toggleWall(){ S.wallOnly=!S.wallOnly; save(); applyWall(); if (S.wallOnly){ closePanels(null); $('pomoBox').hidden=true; toast('Chỉ còn hình nền. Rê chuột rồi bấm nút hình con mắt, hoặc phím H, để hiện lại.'); } }
 $('wallBtn').addEventListener('click', toggleWall);
 
 /* ---------- Fullscreen + wake lock ---------- */
